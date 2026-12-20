@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarShare: yangi imkoniyatlar</title>
+<meta name="claude:search" content="An interactive car-sharing app prototype in Uzbek with five screens: an owner dashboard showing how much of a monthly car-loan payment the car's trips covered, a per-trip receipt with an escrow payment split, a mocked ID, licence and selfie check that produces a 0–100 trust score and deposit, instant booking for verified renters, and automatic matching of camera fines to trips by timestamp. Navy and lime fintech styling, like a peer-to-peer car rental or carsharing app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f6f8,#090e18);--card:light-dark(#fff,#111a2b);--ink:light-dark(#0b1220,#eef1f6);--mute:light-dark(#596275,#9aa4b8);--line:light-dark(#e2e5eb,#223049);
+--navy:#0b1220;--lime:#c6f135;--limeink:light-dark(#3f5c00,#c6f135);--blue:light-dark(#3d6fe0,#6f97f5);--red:light-dark(#cf3b2b,#ff7a66);--soft:light-dark(#eef0f4,#1a2438)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+h1{font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:19px;font-weight:600}
+p{margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:auto;padding:12px 20px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;margin-right:auto}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--lime);display:grid;place-items:center}
+.who{font-size:14px;color:#aeb8cc}
+nav{max-width:1240px;margin:auto;padding:6px 12px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#c4ccdb;text-decoration:none;padding:12px 14px;border-bottom:3px solid transparent;font-weight:500;font-size:15px;min-height:44px}
+nav a[aria-current]{color:#fff;border-color:var(--lime)}
+main{max-width:1240px;margin:auto;padding:28px 20px 60px}
+.head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:22px}
+.head p{color:var(--mute);max-width:62ch;margin-top:8px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card+.card{margin-top:18px}
+.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dark .mute{color:#aeb8cc}
+.mute{color:var(--mute);font-size:14px}
+.big{font-size:clamp(64px,11vw,120px);font-weight:700;line-height:.95;letter-spacing:-.04em;color:var(--lime)}
+.track{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex}
+.dark .track{background:#1f2a40}
+.track b{display:block;height:100%;transition:width .5s}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input[type=number],select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.dark input{background:#141e33;border-color:#2b3956;color:#fff}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--navy);color:#fff;font-weight:600}
+:root[data-theme=dark] .btn,.dark .btn{background:var(--lime);color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--lime);color:var(--navy)}}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:var(--soft);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:170px;margin-top:14px}
+.months div{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:6px;font-size:13px;color:var(--mute)}
+.months i{display:block;width:100%;max-width:56px;border-radius:8px 8px 3px 3px;background:var(--soft)}
+.months .now i{background:var(--lime)}
+.months .now{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--lime) 35%,transparent);color:var(--limeink)}
+.pill.red{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.receipt{max-width:560px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.line span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.total{font-size:20px;font-weight:700;border-bottom:0}
+.legend{display:grid;gap:8px;margin-top:12px}
+.legend div{display:flex;align-items:center;gap:10px;font-size:15px}
+.legend s{width:12px;height:12px;border-radius:4px;flex:none;text-decoration:none}
+.legend em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.steps li.done:not(:last-child)::before{background:var(--lime)}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;background:var(--card);font-size:13px;font-weight:700}
+.done .dot{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.now .dot{border-color:var(--lime)}
+.ver{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ver:last-child{border-bottom:0}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.ok .ico{background:var(--lime);color:var(--navy)}
+.ver .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}
+@media(max-width:560px){.ver{grid-template-columns:44px minmax(0,1fr)}.ver .acts{grid-column:1/-1;justify-content:start}}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.gauge{display:grid;place-items:center;position:relative;width:200px;height:200px;margin:4px auto 10px}
+.gauge svg{position:absolute;inset:0}
+.gauge b{font-size:60px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.cmp{display:grid;gap:12px;margin-top:8px}
+.cmp .track{height:30px;border-radius:8px}
+.cmp .track b{border-radius:8px}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.car{display:flex;flex-direction:column;gap:10px}
+.car svg{width:100%;height:auto;border-radius:10px;background:var(--soft)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.banner{border-radius:14px;padding:18px 20px;margin-bottom:18px;display:grid;gap:4px}
+.banner.ok{background:var(--lime);color:var(--navy)}
+.banner.wait{background:var(--soft)}
+.fines{display:grid;gap:12px}
+.fine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fine[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.plate{display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:0 8px;font-weight:700;font-size:14px;letter-spacing:.04em}
+.day{position:relative;height:92px;margin:18px 0 6px}
+.axis{position:absolute;left:0;right:0;bottom:0;height:20px;font-size:12px;color:var(--mute)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.lane{position:absolute;left:0;right:0;top:26px;height:30px;background:var(--soft);border-radius:8px}
+.trip{position:absolute;top:0;height:100%;background:var(--blue);border-radius:8px;opacity:.85}
+.trip.hit{background:var(--lime);opacity:1}
+.mark{position:absolute;top:0;height:64px;width:2px;background:var(--red)}
+.mark::after{content:"";position:absolute;top:-4px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+.foot{margin-top:28px;font-size:13px;color:var(--mute)}
+.gap{margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b1220" stroke-width="2.4" stroke-linecap="round"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"/></svg></i>CarShare</div>
+    <span class="who">Demo · namuna ma'lumotlar</span>
+  </div>
+  <nav id="nav" aria-label="Bo'limlar">
+    <a href="#owner">Egasi daromadi</a>
+    <a href="#receipt">Safar cheki</a>
+    <a href="#trust">Ishonch balli</a>
+    <a href="#instant">Darhol bron</a>
+    <a href="#fines">Jarimalar</a>
+  </nav>
+</header>
+<main id="app"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const nb='\u00a0';
+const sum=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,nb);
+const som=n=>sum(n)+nb+"so'm";
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const MON=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+const dstr=d=>d.getDate()+'-'+MON[d.getMonth()];
+const PER_MIN=800, SPLIT={owner:.75,platform:.15,ins:.10};
+const CAR={name:'Chevrolet Cobalt 2023',plate:'01 A 777 KA'};
+const raw=[[1,8,10,95,'Jasur'],[2,18,30,240,'Dilnoza'],[4,9,0,180,'Bekzod'],[6,14,20,320,'Madina'],[8,7,45,60,'Otabek'],[9,19,0,210,'Nilufar'],[11,10,15,280,'Sardor'],[13,16,40,150,'Kamola'],[15,8,30,300,'Aziz'],[17,12,0,225,'Shahnoza'],[18,20,10,140,'Rustam'],[19,9,20,320,'Malika']];
+const TRIPS=raw.map(([d,h,m,min,who],i)=>{const s=new Date(2026,11,d,h,m);return{id:'CS-12'+pad(d)+'-'+(i+1),start:s,end:new Date(+s+min*60000),min,who,fare:min*PER_MIN,status:i===raw.length-1?'escrow':'paid'}});
+const FINES=[
+ {id:'F1',at:new Date(2026,11,11,11,42),place:"Amir Temur shoh ko'chasi",what:'Tezlikni oshirish',amount:412000},
+ {id:'F2',at:new Date(2026,11,17,13,5),place:'Mustaqillik maydoni chorrahasi',what:"Qizil chiroqqa o'tish",amount:618000},
+ {id:'F3',at:new Date(2026,11,14,22,30),place:'Chilonzor, Bunyodkor shoh ko\'chasi',what:'Tezlikni oshirish',amount:412000}];
+const PAST=[['iyul',690000],['avgust',830000],['sentabr',1020000],['oktabr',1190000],['noyabr',1310000]];
+const CARS=[
+ {name:'Chevrolet Cobalt',area:'Yunusobod, 0,4 km',price:800,instant:true,col:'#d9dde4'},
+ {name:'Chevrolet Tracker',area:'Mirobod, 1,1 km',price:1100,instant:true,col:'#2b3a55'},
+ {name:'Kia K5',area:'Shayxontohur, 1,8 km',price:1400,instant:false,col:'#8a1c1c'},
+ {name:'Chevrolet Onix',area:'Chilonzor, 2,3 km',price:750,instant:true,col:'#e8e8e8'}];
+
+const def={loan:4200000,trip:TRIPS[6].id,v:{id:'none',lic:'none',selfie:'none'},files:{},years:3,done:8,rating:'4.8',fines:0,dur:30,book:null,fine:'F1',charged:{}};
+let S;
+const start=d=>{S=Object.assign(structuredClone(def),d&&d.loan?d:{});for(const k in S.v)if(S.v[k]==='checking')S.v[k]='none';route();addEventListener('hashchange',route)};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const net=t=>t.fare*SPLIT.owner;
+const earned=()=>TRIPS.reduce((a,t)=>a+net(t),0);
+const tripFines=id=>FINES.filter(f=>S.charged[f.id]===id);
+function score(){
+  const p=[['ID karta tasdiqlangan',S.v.id==='ok'?25:0,25],['Haydovchilik guvohnomasi',S.v.lic==='ok'?20:0,20],['Selfi va yuz mosligi',S.v.selfie==='ok'?15:0,15],
+   ['Haydash tajribasi',Math.min(+S.years||0,10)*1.5,15],['Yakunlangan safarlar',Math.min(+S.done||0,30)/2,15],['Reyting',Math.max(0,(+S.rating-4)*10),10],['Jarimalar (12 oy)',-(+S.fines||0)*5,0]];
+  const t=Math.max(0,Math.min(100,Math.round(p.reduce((a,x)=>a+x[1],0))));
+  return{t,p};
+}
+const tier=s=>s>=85?{dep:200000,name:'Oltin',inst:true}:s>=70?{dep:500000,name:'Ishonchli',inst:true}:s>=40?{dep:1000000,name:'Asosiy',inst:false}:{dep:2000000,name:'Yangi',inst:false};
+
+const V={};
+V.owner=()=>{
+  const e=earned(),pct=Math.min(100,Math.round(e/S.loan*100)),left=Math.max(0,S.loan-e),avg=e/TRIPS.length;
+  const mx=Math.max(...PAST.map(x=>x[1]),e,1);
+  const months=[...PAST,['dekabr',e]].map(([m,v],i)=>{const p=Math.round(v/S.loan*100);return`<div class="${i===5?'now':''}"><span>${p}%</span><i style="height:${Math.max(4,v/mx*120)}px"></i><span>${m.slice(0,3)}</span></div>`}).join('');
+  return`<div class="head"><div><h1>Mashinangiz kredit to'lovining ${pct}% ini qopladi</h1><p>${CAR.name} · <span class="plate" style="border-color:currentColor">${CAR.plate}</span> · dekabr, 20-kungacha. Egaga safar narxining 75% i tushadi.</p></div></div>
+  <div class="grid"><div>
+   <section class="card dark">
+    <p class="mute">Dekabr oyidagi kredit to'lovi</p>
+    <div class="row between" style="align-items:end;margin:6px 0 16px"><div class="big">${pct}%</div><p style="max-width:22ch;color:#d5dbe7">${som(e)} daromad <br><span class="mute">${som(S.loan)} to'lovdan</span></p></div>
+    <div class="track"><b style="width:${pct}%;background:var(--lime)"></b></div>
+    <div class="row between gap"><span class="mute">Qoldi: ${som(left)}</span><span class="mute">${left?'≈ '+Math.ceil(left/avg)+' ta o\'rtacha safar':'To\'liq qoplandi'}</span></div>
+    <label class="f gap" style="color:#aeb8cc">Oylik kredit to'lovingiz, so'm<input id="loan" type="number" min="100000" step="50000" value="${S.loan}" inputmode="numeric"></label>
+   </section>
+   <section class="card"><h2>Har oy qancha qoplandi</h2><p class="mute">Shu to'lov miqdoriga nisbatan, oxirgi 6 oy</p><div class="months">${months}</div></section>
+  </div><div>
+   <section class="card"><div class="stats">
+    <div class="stat"><span class="mute">Safarlar</span><b>${TRIPS.length}</b></div>
+    <div class="stat"><span class="mute">Ijara soatlari</span><b>${Math.round(TRIPS.reduce((a,t)=>a+t.min,0)/60)}</b></div>
+    <div class="stat"><span class="mute">O'rtacha safardan</span><b>${sum(avg)}</b></div>
+    <div class="stat"><span class="mute">Eskrouda</span><b>${sum(TRIPS.filter(t=>t.status==='escrow').reduce((a,t)=>a+net(t),0))}</b></div></div></section>
+   <section class="card"><h2>Safarlar</h2><p class="mute">Chekni ko'rish uchun bosing</p>
+    <table><thead><tr><th>Sana</th><th>Ijarachi</th><th class="num">Sizga</th></tr></thead><tbody>
+    ${TRIPS.slice().reverse().map(t=>`<tr class="click" data-trip="${t.id}" tabindex="0"><td>${dstr(t.start)}<br><span class="mute">${hm(t.start)} · ${t.min} daq</span></td><td>${t.who}${tripFines(t.id).length?' <span class="pill red">jarima</span>':''}${t.status==='escrow'?' <span class="pill">eskrou</span>':''}</td><td class="num">${sum(net(t))}</td></tr>`).join('')}
+    </tbody></table></section>
+  </div></div>`;
+};
+
+V.receipt=()=>{
+  const t=TRIPS.find(x=>x.id===S.trip)||TRIPS[6],fs=tripFines(t.id),fsum=fs.reduce((a,f)=>a+f.amount,0);
+  const parts=[['Egaga',t.fare*SPLIT.owner,'var(--lime)'],['Platforma komissiyasi',t.fare*SPLIT.platform,'var(--ink)'],['Sug\'urta',t.fare*SPLIT.ins,'var(--blue)'],...fs.map(f=>['Jarima (davlatga)',f.amount,'var(--red)'])];
+  const tot=t.fare+fsum,dep=tier(score().t).dep,paid=t.status==='paid';
+  const st=[['Bron qilindi',`${dstr(t.start)}, ${hm(new Date(+t.start-600000))}`,1],['To\'lov eskrouga olindi',`${som(t.fare)} karta orqali ushlab turildi`,1],['Safar yakunlandi',`${hm(t.end)} · ${t.min} daqiqa`,1],['Tekshiruv: zarar va jarimalar','24 soat ichida kamera jarimalari tekshiriladi',paid?1:2],['Pul taqsimlandi','Ega, platforma va sug\'urta ulushlari o\'tkazildi',paid?1:0]];
+  return`<div class="head"><div><h1>Har bir so'm qayerga ketishi ko'rinadi</h1><p>Ijarachi to'lagan pul safar tugaguncha eskrouda turadi, tekshiruvdan so'ng ulushlarga bo'linadi.</p></div>
+   <label class="f" style="min-width:240px">Safar<select id="tripSel">${TRIPS.map(x=>`<option value="${x.id}"${x.id===t.id?' selected':''}>${dstr(x.start)} · ${x.who}</option>`).join('')}</select></label></div>
+  <div class="grid"><section class="card receipt">
+    <div class="row between"><h2>Chek ${t.id}</h2><span class="pill ${paid?'ok':''}">${paid?'Taqsimlandi':'Eskrouda'}</span></div>
+    <p class="mute" style="margin:4px 0 12px">${CAR.name} · ${CAR.plate} · ${t.who} · ${dstr(t.start)}, ${hm(t.start)}–${hm(t.end)}</p>
+    <div class="line"><span>Ijara: ${t.min} daq × ${PER_MIN} so'm</span><span>${som(t.fare)}</span></div>
+    ${fs.map(f=>`<div class="line"><span>Jarima: ${f.what}, ${hm(f.at)}</span><span>${som(f.amount)}</span></div>`).join('')}
+    <div class="line total"><span>Jami undirildi</span><span>${som(tot)}</span></div>
+    <div class="track" style="height:22px;margin-top:8px">${parts.map(p=>`<b style="width:${p[1]/tot*100}%;background:${p[2]}"></b>`).join('')}</div>
+    <div class="legend">${parts.map(p=>`<div><s style="background:${p[2]}"></s>${p[0]}<em>${som(p[1])}</em></div>`).join('')}</div>
+    <div class="line gap"><span>Depozit (karta bloki)</span><span>${som(dep)} · ${paid?'qaytarildi':'tekshiruvdan keyin qaytadi'}</span></div>
+  </section>
+  <section class="card"><h2>Eskrou holati</h2>
+   <ol class="steps">${st.map((s,i)=>`<li class="${s[2]===1?'done':s[2]===2?'now':''}"><span class="dot">${s[2]===1?'✓':i+1}</span><div><b>${s[0]}</b><p class="mute">${s[1]}</p></div></li>`).join('')}</ol>
+   <p class="mute">Jarima kamera tizimidan kelib, safar vaqtiga mos tushsa, avtomatik ravishda shu chekka qo'shiladi va ijarachi kartasidan undiriladi.</p>
+   <a class="btn ghost" style="display:inline-grid;place-items:center;text-decoration:none;margin-top:12px" href="#fines">Jarimalarni tekshirish</a>
+  </section></div>`;
+};
+
+const ICO={id:'<path d="M3 6h18v12H3zM7 10h4M7 14h6M15 10h2v4h-2z"/>',lic:'<path d="M3 6h18v12H3zM6 15c1-2 4-2 5 0M8.5 11.5a1.5 1.5 0 1 0 0-.01M14 10h4M14 13h3"/>',selfie:'<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/>'};
+const VER=[['id','Pasport yoki ID karta','Old tomoni rasmi. Ism, raqam va amal qilish muddati o\'qiladi.','AD 1234567 · 2031 gacha amal qiladi'],['lic','Haydovchilik guvohnomasi','B toifasi va berilgan sana tekshiriladi.','B toifa · 2023 yildan'],['selfie','Selfi','Yuz ID kartadagi rasm bilan solishtiriladi.','Moslik 97%']];
+V.trust=()=>{
+  const {t,p}=score(),tr=tier(t),C=2*Math.PI*84;
+  return`<div class="head"><div><h1>Ishonch balli ${t}: depozit ${som(tr.dep)}</h1><p>Tasdiqlangan ijarachi kamroq depozit qo'yadi va darhol bron qila oladi. Naqd pul kerak emas: depozit kartada bloklanadi.</p></div></div>
+  <div class="grid"><div>
+   <section class="card"><h2>Shaxsni tasdiqlash</h2><p class="mute">Demo: rasm serverga yuborilmaydi, tekshiruv simulyatsiya qilingan.</p>
+   ${VER.map(([k,n,d,res])=>{const s=S.v[k];return`<div class="ver ${s==='ok'?'ok':''}"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span>
+    <div><b>${n}</b><p class="mute">${s==='ok'?'✓ Tasdiqlandi · '+res+(S.files[k]?' · '+S.files[k]:''):s==='checking'?'Tekshirilmoqda…':d}</p></div>
+    <div class="acts">${s==='ok'?`<button class="btn ghost" data-reset="${k}">Qayta</button>`:`<span class="btn ghost file">Rasm yuklash<input type="file" accept="image/*" ${k==='selfie'?'capture="user"':''} data-file="${k}" ${s==='checking'?'disabled':''}></span><button class="btn" data-sample="${k}" ${s==='checking'?'disabled':''}>Namuna bilan</button>`}</div></div>`}).join('')}
+   </section>
+   <section class="card"><h2>Haydovchi tarixi</h2>
+    <div class="stats gap">
+     <label class="f">Haydash tajribasi, yil<input id="years" type="number" min="0" max="50" value="${S.years}"></label>
+     <label class="f">Yakunlangan safarlar<input id="done" type="number" min="0" max="999" value="${S.done}"></label>
+     <label class="f">Reyting<select id="rating">${['5.0','4.9','4.8','4.6','4.4','4.2','4.0'].map(r=>`<option${r===S.rating?' selected':''}>${r}</option>`).join('')}</select></label>
+     <label class="f">Jarimalar, oxirgi 12 oy<input id="finesN" type="number" min="0" max="20" value="${S.fines}"></label>
+    </div></section>
+  </div><div>
+   <section class="card" style="text-align:center">
+    <div class="gauge"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--soft)" stroke-width="16"/><circle cx="100" cy="100" r="84" fill="none" stroke="${tr.inst?'var(--lime)':'var(--blue)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*t/100} ${C}" transform="rotate(-90 100 100)" style="transition:stroke-dasharray .5s"/></svg><div><b>${t}</b><p class="mute">100 dan</p></div></div>
+    <p><b>${tr.name} daraja</b> · ${tr.inst?'<span class="pill ok">Darhol bron ochiq</span>':'<span class="pill">Darhol bron 70 dan</span>'}</p>
+   </section>
+   <section class="card"><h2>Depozit</h2>
+    <div class="cmp">
+     <div><div class="row between"><span>Odatdagi ijara firmasi, naqd</span><b>${som(2000000)}</b></div><div class="track"><b style="width:100%;background:var(--mute)"></b></div></div>
+     <div><div class="row between"><span>CarShare, karta bloki</span><b>${som(tr.dep)}</b></div><div class="track"><b style="width:${tr.dep/20000}%;background:var(--lime)"></b></div></div>
+    </div>
+    <p class="mute gap">0–39: 2 mln · 40–69: 1 mln · 70–84: 500 ming · 85+: 200 ming so'm</p></section>
+   <section class="card"><h2>Ball tarkibi</h2><div class="legend">${p.map(x=>`<div>${x[0]}<em style="color:${x[1]<0?'var(--red)':'inherit'}">${x[1]>0?'+':''}${Math.round(x[1]*10)/10}${x[2]?' / '+x[2]:''}</em></div>`).join('')}</div></section>
+  </div></div>`;
+};
+
+const carSvg=c=>`<svg viewBox="0 0 280 110" aria-hidden="true"><ellipse cx="140" cy="94" rx="112" ry="7" fill="#0003"/><path d="M30 78c0-12 6-18 20-21l32-6 26-19c6-4 12-6 20-6h46c9 0 15 3 21 8l22 18 29 5c10 2 14 8 14 18v7H30z" fill="${c.col}" stroke="#0b1220" stroke-opacity=".25"/><path d="M112 34h34v19H92zM154 34h22c5 0 9 2 12 5l14 14h-48z" fill="#9fc3e8" opacity=".75"/><circle cx="82" cy="86" r="15" fill="#151b26"/><circle cx="82" cy="86" r="6" fill="#aab"/><circle cx="204" cy="86" r="15" fill="#151b26"/><circle cx="204" cy="86" r="6" fill="#aab"/></svg>`;
+V.instant=()=>{
+  const {t}=score(),tr=tier(t),b=S.book;
+  let ban='';
+  if(b){const c=CARS[b.car];ban=b.ok?`<div class="banner ok"><b style="font-size:20px">Tasdiqlandi · ${c.name}</b><span>${b.dur} daqiqa · taxminan ${som(c.price*b.dur)} · depozit ${som(tr.dep)} kartada bloklandi · eshik ilovadan ochiladi. Tasdiq ${b.ms} ms da keldi.</span></div>`
+   :`<div class="banner wait"><b style="font-size:20px">So'rov egaga yuborildi · ${c.name}</b><span>${b.why} O'rtacha javob vaqti 25 daqiqa: ${b.dur} daqiqalik safar uchun bu juda uzoq.</span>${!tr.inst?'<a href="#trust" style="color:inherit;font-weight:600">Ishonch ballini oshirish →</a>':''}</div>`}
+  return`<div class="head"><div><h1>${tr.inst?'Siz darhol bron qila olasiz':'Darhol bron uchun 70 ball kerak'}</h1><p>30 daqiqalik safar uchun egasining tasdiqini kutib bo'lmaydi. Tasdiqlangan ijarachilar egasi ruxsat bergan mashinalarni bir zumda oladi.</p></div>
+   <div><p class="mute" style="margin-bottom:6px">Ishonch balli: <b style="color:var(--ink)">${t}</b> · ${tr.name}</p><div class="seg" role="group" aria-label="Davomiylik">${[30,60,180].map(d=>`<button data-dur="${d}" aria-pressed="${S.dur===d}">${d<60?d+' daq':d/60+' soat'}</button>`).join('')}</div></div></div>
+  ${ban}
+  <div class="cars">${CARS.map((c,i)=>{const can=c.instant&&tr.inst;return`<section class="card car">${carSvg(c)}<div class="row between"><h2>${c.name}</h2><span class="pill ${c.instant?'ok':''}">${c.instant?'Darhol':'Egasi tasdiqlaydi'}</span></div>
+   <p class="mute">${c.area} · ${c.price} so'm/daq</p><div class="row between"><b>${som(c.price*S.dur)}</b><button class="btn" data-book="${i}">${can?'Darhol bron':'So\'rov yuborish'}</button></div></section>`}).join('')}</div>
+  <section class="card gap"><h2>Kutish vaqti</h2><div class="cmp gap">
+   <div><div class="row between"><span>Egasi tasdiqlashi</span><b>≈ 25 daq</b></div><div class="track"><b style="width:100%;background:var(--mute)"></b></div></div>
+   <div><div class="row between"><span>Darhol bron</span><b>1 soniyadan kam</b></div><div class="track"><b style="width:1.5%;background:var(--lime)"></b></div></div></div></section>`;
+};
+
+V.fines=()=>{
+  const f=FINES.find(x=>x.id===S.fine)||FINES[0];
+  const t=TRIPS.find(x=>f.at>=x.start&&f.at<=x.end);
+  const dayTrips=TRIPS.filter(x=>x.start.getDate()===f.at.getDate());
+  const pos=d=>(d.getHours()*60+d.getMinutes())/1440*100;
+  const ch=S.charged[f.id];
+  const n=FINES.filter(x=>S.charged[x.id]).length;
+  return`<div class="head"><div><h1>Jarima o'z-o'zidan to'g'ri ijarachiga boradi</h1><p>Kamera jarimasi kelganda vaqti va davlat raqami safarlar bilan solishtiriladi. Mos safar topilsa, jarima shu ijarachining chekiga qo'shiladi.</p></div>
+   <button class="btn" data-auto ${n===2?'disabled':''}>Hammasini moslashtirish</button></div>
+  <div class="grid"><div class="fines">${FINES.map(x=>{const c=S.charged[x.id];return`<button class="fine" data-fine="${x.id}" aria-pressed="${x.id===f.id}"><div><div class="row"><span class="plate">${CAR.plate}</span><b>${x.what}</b></div><p class="mute" style="margin-top:6px">${dstr(x.at)}, ${hm(x.at)} · ${x.place}</p></div><div style="text-align:right"><b>${som(x.amount)}</b><br>${c?`<span class="pill ${c==='owner'?'':'ok'}">${c==='owner'?'Egaga':'Ijarachiga yuklandi'}</span>`:'<span class="pill red">Yangi</span>'}</div></button>`}).join('')}
+   <p class="mute">Namuna jarimalar. Haqiqiy tizimda ular kamera bazasidan keladi.</p></div>
+  <section class="card"><h2>${dstr(f.at)}: safarlar va jarima vaqti</h2>
+   <div class="day"><div class="lane">${dayTrips.map(x=>`<div class="trip ${x===t?'hit':''}" style="left:${pos(x.start)}%;width:${x.min/14.4}%" title="${x.who}"></div>`).join('')}</div><div class="mark" style="left:${pos(f.at)}%"></div>
+    <div class="axis">${[0,6,12,18,24].map(h=>`<span style="left:${h/24*100}%">${pad(h%24===0&&h?24:h)}:00</span>`).join('')}</div></div>
+   ${t?`<div class="banner ok gap"><b>Mos keldi: ${t.id} · ${t.who}</b><span>Safar ${hm(t.start)}–${hm(t.end)}, jarima ${hm(f.at)} da. Raqam ${CAR.plate} mos.</span></div>
+     ${ch?`<p><span class="pill ok">✓ ${som(f.amount)} ${t.who}ning kartasidan undirildi</span></p><a class="btn ghost" style="display:inline-grid;place-items:center;text-decoration:none;margin-top:12px" href="#receipt" data-trip="${t.id}">Chekni ko'rish</a>`:`<button class="btn" data-charge="${f.id}">Ijarachiga yuklash</button>`}`
+   :`<div class="banner wait gap"><b>Bu vaqtda safar yo'q</b><span>${hm(f.at)} da mashina ijarada bo'lmagan, jarima egasiga yuboriladi.</span></div>
+     ${ch?'<p><span class="pill">Egaga yuborildi</span></p>':`<button class="btn" data-owner="${f.id}">Egaga yuborish</button>`}`}
+  </section></div>`;
+};
+
+function charge(id){const f=FINES.find(x=>x.id===id),t=TRIPS.find(x=>f.at>=x.start&&f.at<=x.end);S.charged[id]=t?t.id:'owner'}
+function route(){
+  let h=location.hash.slice(1);if(!V[h])h='owner';
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+h));
+  $('#app').innerHTML=V[h]();S.view=h;
+}
+const draw=()=>{const a=document.activeElement,f=a?.id;route();if(!f)return;const n=$('#'+f);if(!n)return;if(a.tagName==='INPUT'&&a.type==='number'){n.replaceWith(a);a.focus()}else n.focus()};
+function verify(k,name){S.v[k]='checking';if(name)S.files[k]=name;draw();setTimeout(()=>{S.v[k]='ok';draw()},1300)}
+
+document.addEventListener('click',e=>{
+  const g=a=>e.target.closest('['+a+']')?.getAttribute(a);
+  let v;
+  if((v=g('data-trip'))){S.trip=v;if(!e.target.closest('a'))location.hash='receipt';else route();return}
+  if((v=g('data-sample')))return verify(v);
+  if((v=g('data-reset'))){S.v[v]='none';delete S.files[v];return draw()}
+  if((v=g('data-dur'))){S.dur=+v;S.book=null;return draw()}
+  if((v=g('data-book'))!=null){const c=CARS[+v],tr=tier(score().t);const ok=c.instant&&tr.inst;
+    S.book={car:+v,dur:S.dur,ok,ms:300+Math.round(Math.random()*400),why:!c.instant?'Bu mashina egasi darhol bronni yoqmagan.':'Ishonch balingiz 70 dan past, shuning uchun egasi tasdiqlaydi.'};draw();scrollTo({top:0,behavior:'smooth'});return}
+  if((v=g('data-fine'))){S.fine=v;return draw()}
+  if((v=g('data-charge'))||(v=g('data-owner'))){charge(v);return draw()}
+  if(e.target.closest('[data-auto]')){FINES.forEach(f=>{if(!S.charged[f.id]&&TRIPS.some(t=>f.at>=t.start&&f.at<=t.end))charge(f.id)});return draw()}
+});
+document.addEventListener('keydown',e=>{const r=e.target.closest('tr[data-trip]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
+document.addEventListener('change',e=>{
+  const x=e.target;
+  if(x.dataset.file&&x.files[0])return verify(x.dataset.file,x.files[0].name);
+  if(x.id==='tripSel'){S.trip=x.value;return draw()}
+  if(x.id==='rating'){S.rating=x.value;return draw()}
+});
+document.addEventListener('input',e=>{
+  const x=e.target,n=+x.value;
+  if(x.id==='loan'&&n>=100000){S.loan=n;draw()}
+  if(x.id==='years'&&x.value!==''){S.years=n;draw()}
+  if(x.id==='done'&&x.value!==''){S.done=n;draw()}
+  if(x.id==='finesN'&&x.value!==''){S.fines=n;draw()}
+});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
